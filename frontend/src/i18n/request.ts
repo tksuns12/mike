@@ -1,17 +1,25 @@
 import { getRequestConfig } from "next-intl/server";
-import { cookies } from "next/headers";
-import { defaultLocale, isLocale, LOCALE_COOKIE, type Locale } from "./config";
+import { cookies, headers } from "next/headers";
+import { isLocale, LOCALE_COOKIE, matchLocale, type Locale } from "./config";
 
 /**
- * Resolves the active locale per request from the `NEXT_LOCALE` cookie and
- * loads the matching message catalog. Falls back to the default locale when no
- * (valid) cookie is present. Wired into Next.js via `createNextIntlPlugin` in
+ * Resolves the active locale per request and loads the matching message
+ * catalog. The explicit `NEXT_LOCALE` cookie always wins; otherwise (first-time
+ * visitors) the locale is negotiated from the `Accept-Language` header, falling
+ * back to the default locale. Wired into Next.js via `createNextIntlPlugin` in
  * `next.config.ts`.
  */
 export default getRequestConfig(async () => {
     const cookieStore = await cookies();
     const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
-    const locale: Locale = isLocale(cookieLocale) ? cookieLocale : defaultLocale;
+
+    let locale: Locale;
+    if (isLocale(cookieLocale)) {
+        locale = cookieLocale;
+    } else {
+        const headerStore = await headers();
+        locale = matchLocale(headerStore.get("accept-language"));
+    }
 
     return {
         locale,
