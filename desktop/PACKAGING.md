@@ -52,10 +52,19 @@ then `electron-builder --win` packages everything into
 
 ## 3. Configure the AI Worker URL
 
-The desktop reads `MIKE_CF_AIG_BASE_URL` (the Cloudflare Worker URL) and passes
-it to the backend as `CF_AIG_BASE_URL`. Set it for the install — e.g. bake it
-into a small `desktop/config.json` read by `main.mjs`, or ship it as a machine
-env var via the installer. (See `../worker/README.md` for the Worker.)
+Create a `config.json` (see `config.example.json`) so the app knows the
+Cloudflare AI broker Worker URL. The desktop ships **no AI token** — the Worker
+injects it server-side. `main.mjs` reads `config.json` in order:
+`<resources>/config.json` (bundled), then `%APPDATA%/Mike/config.json` (per-user
+override); the `MIKE_CF_AIG_BASE_URL` env var is the final fallback.
+
+```json
+{ "cfAigBaseUrl": "https://ai.your-company.example/" }
+```
+
+To bundle it, drop `config.json` into the app resources (or add to
+`extraResources`); to set it per-machine, place it in `%APPDATA%/Mike/`. See
+`../worker/README.md` for deploying the Worker.
 
 ## Layout produced
 
@@ -76,8 +85,9 @@ First launch initializes the local Postgres cluster + seeds the single local
 user under `%APPDATA%/Mike` (kept on uninstall). It can take a minute.
 
 ## Known remaining work
-- **LibreOffice PATH wiring**: the supervisor must prepend `bin/libreoffice/program`
-  to the backend child's `PATH` so `soffice` is found (Phase 4 remainder). The
-  PDF upload path already works without it.
+- **LibreOffice**: PATH wiring is done (the supervisor prepends `bin/libreoffice/program`
+  to the backend's PATH). Just drop a LibreOffice portable into `bin/libreoffice/`
+  (so `bin/libreoffice/program/soffice.exe` exists) to enable DOC/DOCX→PDF; the
+  PDF path works without it.
 - **Code signing** (optional) to avoid SmartScreen — add `win.certificateFile`/CSC env.
 - Final install smoke test must run on Windows (not available in the dev env).

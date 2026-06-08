@@ -15,6 +15,8 @@ export function isModelAvailable(
 ): boolean {
     const provider = getModelProvider(modelId);
     if (!provider) return false;
+    // A unified backend (OpenRouter) can serve any frontier model.
+    if (apiKeys.openrouter?.configured) return true;
     return isProviderAvailable(provider, apiKeys);
 }
 

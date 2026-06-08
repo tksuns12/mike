@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to config.json (bundled in resources/ or dropped in %APPDATA%/Mike). Sets the Cloudflare AI broker Worker URL. The desktop ships NO AI token; the Worker injects it server-side and IP-gates the corporate network.",
+  "cfAigBaseUrl": "https://ai.your-company.example/"
+}

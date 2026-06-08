@@ -6,6 +6,11 @@ import {
     streamChatViaGateway,
     completeTextViaGateway,
 } from "./gateway";
+import {
+    openrouterConfigured,
+    streamChatViaOpenRouter,
+    completeTextViaOpenRouter,
+} from "./openrouter";
 import { providerForModel } from "./models";
 import type { StreamChatParams, StreamChatResult, UserApiKeys } from "./types";
 
@@ -16,6 +21,7 @@ export async function streamChatWithTools(
     params: StreamChatParams,
 ): Promise<StreamChatResult> {
     if (gatewayEnabled()) return streamChatViaGateway(params);
+    if (openrouterConfigured(params.apiKeys)) return streamChatViaOpenRouter(params);
     const provider = providerForModel(params.model);
     if (provider === "claude") return streamClaude(params);
     if (provider === "openai") return streamOpenAI(params);
@@ -30,6 +36,7 @@ export async function completeText(params: {
     apiKeys?: UserApiKeys;
 }): Promise<string> {
     if (gatewayEnabled()) return completeTextViaGateway(params);
+    if (openrouterConfigured(params.apiKeys)) return completeTextViaOpenRouter(params);
     const provider = providerForModel(params.model);
     if (provider === "claude") return completeClaudeText(params);
     if (provider === "openai") return completeOpenAIText(params);

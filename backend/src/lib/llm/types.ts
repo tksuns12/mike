@@ -40,6 +40,7 @@ export type UserApiKeys = {
     claude?: string | null;
     gemini?: string | null;
     openai?: string | null;
+    openrouter?: string | null;
 };
 
 export type StreamChatParams = {

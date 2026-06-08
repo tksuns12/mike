@@ -37,6 +37,11 @@ const API_KEY_FIELDS = [
         label: "OpenAI API Key",
         placeholder: "sk-…",
     },
+    {
+        provider: "openrouter",
+        label: "OpenRouter API Key",
+        placeholder: "sk-or-…",
+    },
 ] as const;
 
 export default function ModelsAndApiKeysPage() {

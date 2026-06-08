@@ -32,14 +32,24 @@ export async function startStack({
   electron = false,
   cfAigBaseUrl, // Cloudflare Worker URL (no token on the client)
   libreOfficeDir, // bundled LibreOffice program dir → prepended to backend PATH (soffice)
+  onCrash, // ({ name, code, signal }) — called if a sidecar exits unexpectedly
   log = () => {},
 }) {
   const stoppers = [];
+  let shuttingDown = false;
   const stop = async () => {
+    shuttingDown = true;
     for (const fn of stoppers.reverse()) {
       try { await fn(); } catch {}
     }
     await new Promise((r) => setTimeout(r, 1000));
+  };
+  const watch = (child, name) => {
+    child.on("exit", (code, signal) => {
+      if (shuttingDown) return;
+      log(`${name} exited unexpectedly (code=${code} signal=${signal ?? "none"})`);
+      onCrash?.({ name, code, signal });
+    });
   };
 
   try {
@@ -56,6 +66,7 @@ export async function startStack({
     if (process.platform !== "win32") pgArgs.push("-k", paths.pgData);
     const pg = spawn(exe(pgBin, "postgres"), pgArgs, { stdio: ["ignore", "ignore", "pipe"] });
     stoppers.push(() => pg.kill("SIGINT"));
+    watch(pg, "postgres");
     await waitFor(
       async () => { await run(exe(pgBin, "psql"), ["-h", LOOPBACK, "-p", String(pgPort), "-U", "postgres", "-d", "postgres", "-tAc", "select 1"]); return true; },
       { label: "postgres ready" },
@@ -69,6 +80,7 @@ export async function startStack({
     writePostgrestConfig({ confPath, dbPort: pgPort, jwtSecret: secrets.jwtSecret, serverPort: pgrstPort });
     const pgrst = startPostgrest({ bin: postgrestBin, confPath, log });
     stoppers.push(() => pgrst.kill("SIGINT"));
+    watch(pgrst, "postgrest");
     await waitPostgrestHealthy({ port: pgrstPort });
 
     // 4. rest-proxy (fixed port → NEXT_PUBLIC_SUPABASE_URL)
@@ -82,6 +94,7 @@ export async function startStack({
       rootUser: secrets.minioRootUser, rootPassword: secrets.minioRootPassword, log,
     });
     stoppers.push(() => minio.kill("SIGINT"));
+    watch(minio, "minio");
     await waitMinioHealthy({ port: minioApiPort });
 
     // 6. Express backend (fixed port → NEXT_PUBLIC_API_BASE_URL)
@@ -109,6 +122,7 @@ export async function startStack({
       };
       backend = startBackend({ entry: backendEntry, env, electron, log });
       stoppers.push(() => backend.kill("SIGINT"));
+      watch(backend, "backend");
       await waitBackendHealthy({ port: API_PORT });
     }
 
@@ -117,12 +131,13 @@ export async function startStack({
     if (startNextSvc) {
       next = startNext({ dir: nextDir, port: NEXT_PORT, electron, log });
       stoppers.push(() => next.kill("SIGINT"));
-      await waitNextHealthy({ port: nextPort });
+      watch(next, "next");
+      await waitNextHealthy({ port: NEXT_PORT });
     }
 
     return {
       stop,
-      ports: { pgPort, pgrstPort, minioApiPort, nextPort, apiPort: API_PORT, restProxyPort: PROXY_PORT },
+      ports: { pgPort, pgrstPort, minioApiPort, nextPort: NEXT_PORT, apiPort: API_PORT, restProxyPort: PROXY_PORT },
       urls: { frontend: `http://${LOOPBACK}:${NEXT_PORT}`, api: `http://${LOOPBACK}:${API_PORT}` },
     };
   } catch (err) {
