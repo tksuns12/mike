@@ -18,6 +18,9 @@ export function createServerSupabase() {
  * Returns the user's UUID string, or throws a Response with 401.
  */
 export async function getUserIdFromRequest(req: Request): Promise<string> {
+  if (process.env.LOCAL_MODE === "1" || process.env.LOCAL_MODE === "true") {
+    return process.env.LOCAL_USER_ID ?? "00000000-0000-4000-8000-000000000001";
+  }
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.startsWith("Bearer ")) {
     throw new Response("Missing or invalid Authorization header", {

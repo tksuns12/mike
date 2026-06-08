@@ -1,0 +1,10 @@
+# Downloaded/dev sidecar binaries (fetched per-machine, not committed).
+.devbin/
+# Bundled runtime binaries + staged payload for packaging.
+resources/bin/
+build-resources/
+# Build output + deps.
+node_modules/
+dist/
+out/
+*.log

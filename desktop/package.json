@@ -1,0 +1,26 @@
+{
+  "name": "mike-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "description": "Self-contained Windows desktop shell for Mike (Electron). Bundles Postgres + PostgREST + MinIO + the Express backend + Next.js and runs them locally with no auth.",
+  "scripts": {
+    "stage": "node scripts/stage-payload.mjs --skip-deps",
+    "stage:full": "node scripts/stage-payload.mjs --build",
+    "dist:win": "node scripts/stage-payload.mjs --build && electron-builder --win",
+    "validate:datatier": "node scripts/validate-datatier.mjs",
+    "validate:backend": "node scripts/validate-backend-localmode.mjs",
+    "validate:supervisor": "node scripts/validate-supervisor.mjs",
+    "validate:frontend": "node scripts/validate-frontend-localmode.mjs"
+  },
+  "build": {
+    "extends": null,
+    "$comment": "electron-builder config lives in electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "license": "AGPL-3.0-only"
+}

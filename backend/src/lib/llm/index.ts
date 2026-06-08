@@ -1,6 +1,11 @@
 import { streamClaude, completeClaudeText } from "./claude";
 import { streamGemini, completeGeminiText } from "./gemini";
 import { streamOpenAI, completeOpenAIText } from "./openai";
+import {
+    gatewayEnabled,
+    streamChatViaGateway,
+    completeTextViaGateway,
+} from "./gateway";
 import { providerForModel } from "./models";
 import type { StreamChatParams, StreamChatResult, UserApiKeys } from "./types";
 
@@ -10,6 +15,7 @@ export * from "./models";
 export async function streamChatWithTools(
     params: StreamChatParams,
 ): Promise<StreamChatResult> {
+    if (gatewayEnabled()) return streamChatViaGateway(params);
     const provider = providerForModel(params.model);
     if (provider === "claude") return streamClaude(params);
     if (provider === "openai") return streamOpenAI(params);
@@ -23,6 +29,7 @@ export async function completeText(params: {
     maxTokens?: number;
     apiKeys?: UserApiKeys;
 }): Promise<string> {
+    if (gatewayEnabled()) return completeTextViaGateway(params);
     const provider = providerForModel(params.model);
     if (provider === "claude") return completeClaudeText(params);
     if (provider === "openai") return completeOpenAIText(params);

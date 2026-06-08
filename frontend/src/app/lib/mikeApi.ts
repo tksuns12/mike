@@ -38,6 +38,12 @@ const API_BASE =
     process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001";
 
 async function getAuthHeader(): Promise<Record<string, string>> {
+    if (
+        process.env.NEXT_PUBLIC_LOCAL_MODE === "1" ||
+        process.env.NEXT_PUBLIC_LOCAL_MODE === "true"
+    ) {
+        return {}; // LOCAL_MODE: backend trusts the request as the local user
+    }
     const {
         data: { session },
     } = await supabase.auth.getSession();

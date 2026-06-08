@@ -1,0 +1,41 @@
+appId: com.mikeoss.desktop
+productName: Mike
+copyright: Mike (AGPL-3.0-only)
+
+directories:
+  output: dist
+  buildResources: build
+
+# asar disabled: the supervisor shells out to psql/postgres/minio which read
+# bundled files (provision SQL, schema.sql) by real path — those cannot live
+# inside an asar archive. The app code is local + AGPL, so plain files are fine.
+asar: false
+
+# The Electron app itself (no runtime npm deps — src/ uses only Node built-ins).
+files:
+  - electron/**
+  - src/**
+  - provision/**
+  - package.json
+
+# Staged by scripts/stage-payload.mjs before packaging:
+#   build-resources/bin/      → resources/bin/      (pgsql/, postgrest.exe, minio.exe, libreoffice/)
+#   build-resources/payload/  → resources/payload/  (backend/, frontend/ with prod node_modules)
+extraResources:
+  - from: build-resources/bin
+    to: bin
+  - from: build-resources/payload
+    to: payload
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # icon: build/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false # per-user install → no admin prompt
+  allowToChangeInstallationDirectory: true
+  artifactName: Mike-Setup-${version}.${ext}
+  deleteAppDataOnUninstall: false # keep the user's local DB/documents on uninstall
