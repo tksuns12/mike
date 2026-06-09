@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertCircle, Check, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ const API_KEY_FIELDS = [
 ] as const;
 
 export default function ModelsAndApiKeysPage() {
+    const t = useTranslations("Account.ModelsPage");
     const { profile, updateModelPreference, updateApiKey } = useUserProfile();
 
     return (
@@ -53,17 +55,16 @@ export default function ModelsAndApiKeysPage() {
             <div className="pb-6">
                 <div className="flex items-center gap-2 mb-4">
                     <h2 className="text-2xl font-medium font-serif">
-                        Model Preferences
+                        {t("modelPrefSectionTitle")}
                     </h2>
                 </div>
                 <div className="space-y-4 max-w-md">
                     <div>
                         <label className="text-sm text-gray-600 block mb-2">
-                            Tabular review model
+                            {t("tabularModelLabel")}
                         </label>
                         <p className="text-xs text-gray-400 mb-2">
-                            We recommend using a smaller model for tabular
-                            reviews to reduce token costs.
+                            {t("tabularModelHint")}
                         </p>
                         <TabularModelDropdown
                             value={
@@ -83,17 +84,14 @@ export default function ModelsAndApiKeysPage() {
             <div className="py-6">
                 <div className="flex items-center gap-2 mb-2">
                     <h2 className="text-2xl font-medium font-serif">
-                        API Keys
+                        {t("apiKeysSectionTitle")}
                     </h2>
                 </div>
                 <p className="text-sm text-gray-500 mb-4 max-w-xl">
-                    You must provide your own API keys for the app to work or
-                    add your API keys into the .env file if you are running your
-                    own instance of Mike.
+                    {t("apiKeysDescription")}
                 </p>
                 <p className="text-xs text-gray-400 mb-4 max-w-xl">
-                    Title generation automatically routes to the cheapest
-                    configured provider model.
+                    {t("apiKeysTitleRouting")}
                 </p>
                 <div className="space-y-4 max-w-xl">
                     {API_KEY_FIELDS.map((field) => (
@@ -134,6 +132,7 @@ function TabularModelDropdown({
     onChange: (id: string) => void;
     apiKeys?: ApiKeyState;
 }) {
+    const t = useTranslations("Account.ModelsPage");
     const [isOpen, setIsOpen] = useState(false);
     const selected = MODELS.find((m) => m.id === value);
     const selectedAvailable = apiKeys ? isModelAvailable(value, apiKeys) : true;
@@ -155,7 +154,7 @@ function TabularModelDropdown({
                             <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-500" />
                         )}
                         <span className="truncate text-gray-900">
-                            {selected?.label ?? "Select a model"}
+                            {selected?.label ?? t("selectModelPlaceholder")}
                         </span>
                     </span>
                     <ChevronDown
@@ -189,7 +188,7 @@ function TabularModelDropdown({
                                         onSelect={() => onChange(m.id)}
                                         title={
                                             !available
-                                                ? `Add a ${providerLabel(provider)} API key to use this model`
+                                                ? t("modelUnavailableTitle", { provider: providerLabel(provider) })
                                                 : undefined
                                         }
                                     >
@@ -230,6 +229,7 @@ function ApiKeyField({
     onSave: (value: string) => Promise<boolean>;
     onRemove: () => Promise<boolean>;
 }) {
+    const t = useTranslations("Account.ModelsPage");
     const [value, setValue] = useState("");
     const [reveal, setReveal] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -250,7 +250,7 @@ function ApiKeyField({
             setSaved(true);
             setTimeout(() => setSaved(false), 2000);
         } else {
-            alert(`Failed to save ${label}.`);
+            alert(t("apiKeySaveError", { label }));
         }
     };
 
@@ -258,7 +258,7 @@ function ApiKeyField({
         setIsSaving(true);
         const ok = await onRemove();
         setIsSaving(false);
-        if (!ok) alert(`Failed to remove ${label}.`);
+        if (!ok) alert(t("apiKeyRemoveError", { label }));
     };
 
     return (
@@ -267,19 +267,18 @@ function ApiKeyField({
             {isServerConfigured && (
                 <div className="mb-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-2">
                     <p className="text-xs text-blue-800">
-                        A server .env key is configured for this provider.
-                        Browser API-key edits are disabled.
+                        {t("serverKeyConfigured")}
                     </p>
                     {hasSavedKey && (
                         <p className="mt-1 text-xs text-blue-800">
-                            The server key will be used for this provider.
+                            {t("serverKeyWillBeUsed")}
                         </p>
                     )}
                 </div>
             )}
             {hasSavedKey && !isServerConfigured && (
                 <p className="text-xs text-gray-500 mb-2">
-                    A key is saved. Paste a new key to replace it.
+                    {t("apiKeySavedHint")}
                 </p>
             )}
             <div className="flex gap-2">
@@ -290,9 +289,9 @@ function ApiKeyField({
                         onChange={(e) => setValue(e.target.value)}
                         placeholder={
                             isServerConfigured
-                                ? "Server .env key configured"
+                                ? t("apiKeyPlaceholderServer")
                                 : hasSavedKey
-                                  ? "Saved key hidden"
+                                  ? t("apiKeyPlaceholderSaved")
                                   : placeholder
                         }
                         className="pr-10"
@@ -305,7 +304,7 @@ function ApiKeyField({
                         onClick={() => setReveal((r) => !r)}
                         disabled={isServerConfigured}
                         className="absolute inset-y-0 right-2 flex items-center text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-40"
-                        aria-label={reveal ? "Hide key" : "Show key"}
+                        aria-label={reveal ? t("apiKeyHide") : t("apiKeyShow")}
                     >
                         {reveal ? (
                             <EyeOff className="h-4 w-4" />
@@ -320,14 +319,14 @@ function ApiKeyField({
                     className="min-w-[80px] transition-all bg-black hover:bg-gray-900 text-white"
                 >
                     {isSaving ? (
-                        "Saving..."
+                        t("buttonSaving")
                     ) : saved ? (
                         <>
                             <Check className="h-4 w-3" />
-                            Saved
+                            {t("buttonSaved")}
                         </>
                     ) : (
-                        "Save"
+                        t("buttonSave")
                     )}
                 </Button>
                 {hasSavedKey && !isServerConfigured && (
@@ -337,7 +336,7 @@ function ApiKeyField({
                         onClick={handleRemove}
                         disabled={isSaving}
                     >
-                        Remove
+                        {t("buttonRemove")}
                     </Button>
                 )}
             </div>
