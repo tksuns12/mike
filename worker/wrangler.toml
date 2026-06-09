@@ -10,6 +10,7 @@ ALLOWED_CIDRS = "121.182.166.104, 121.182.166.105, 121.182.166.106, 121.182.166.
 # AI Gateway compat base: https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>
 AIG_BASE_URL = "https://gateway.ai.cloudflare.com/v1/REPLACE_ACCOUNT_ID/REPLACE_GATEWAY"
 
-# Secrets — DO NOT put these here. Set them with wrangler:
-#   wrangler secret put AIG_TOKEN          # Cloudflare API token (Unified Billing)
-#   wrangler secret put AIG_GATEWAY_AUTH   # optional: cf-aig-authorization (Authenticated Gateway)
+# Secret — DO NOT put here. A Cloudflare API token scoped Account → AI Gateway → Run.
+# The Worker sends it as cf-aig-authorization; Unified Billing draws from the
+# account's loaded credits.
+#   wrangler secret put AIG_TOKEN

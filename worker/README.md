@@ -14,10 +14,11 @@ and forwards to the real AI Gateway.
 - `ALLOWED_CIDRS` — comma-separated. IPv4 supports CIDR (`203.0.113.0/24`); IPv6 must be exact addresses. Use your corporate egress range(s).
 - `AIG_BASE_URL` — AI Gateway compat base: `https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>`
 
-Secrets (never commit):
+Secret (never commit) — a Cloudflare API token scoped **Account → AI Gateway → Run**.
+The Worker sends it as `cf-aig-authorization` on the compat endpoint; Unified
+Billing draws from the account's loaded credits.
 ```
-wrangler secret put AIG_TOKEN          # Cloudflare API token for Unified Billing
-wrangler secret put AIG_GATEWAY_AUTH   # optional: only if "Authenticated Gateway" is enabled
+wrangler secret put AIG_TOKEN
 ```
 
 ## Deploy
