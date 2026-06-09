@@ -26,6 +26,9 @@ extraResources:
     to: bin
   - from: build-resources/payload
     to: payload
+  # Deployment config (Worker URL). main.mjs reads <resources>/config.json.
+  - from: config.json
+    to: config.json
 
 win:
   target:
