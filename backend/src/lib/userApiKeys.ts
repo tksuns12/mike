@@ -1,12 +1,17 @@
 import crypto from "crypto";
 import { createServerSupabase } from "./supabase";
 import type { UserApiKeys } from "./llm";
+import { gatewayEnabled } from "./llm/gateway";
 
 type Db = ReturnType<typeof createServerSupabase>;
 export type ApiKeyProvider = "claude" | "gemini" | "openai" | "openrouter";
 export type ApiKeySource = "user" | "env" | null;
 export type ApiKeyStatus = Record<ApiKeyProvider, boolean> & {
     sources: Record<ApiKeyProvider, ApiKeySource>;
+    // True when a server-side AI gateway (Cloudflare Unified Billing) serves
+    // every model with no per-user key — the desktop build. Lets the UI unlock
+    // all models without prompting for an API key.
+    gateway: boolean;
 };
 
 type EncryptedKeyRow = {
@@ -106,6 +111,7 @@ export async function getUserApiKeyStatus(
             openai: null,
             openrouter: null,
         },
+        gateway: gatewayEnabled(),
     };
 
     for (const provider of PROVIDERS) {

@@ -15,6 +15,9 @@ export function isModelAvailable(
 ): boolean {
     const provider = getModelProvider(modelId);
     if (!provider) return false;
+    // Desktop build: a server-side AI gateway (Cloudflare Unified Billing)
+    // serves every model with no per-user key.
+    if (apiKeys.gateway) return true;
     // A unified backend (OpenRouter) can serve any frontier model.
     if (apiKeys.openrouter?.configured) return true;
     return isProviderAvailable(provider, apiKeys);

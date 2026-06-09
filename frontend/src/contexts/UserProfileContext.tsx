@@ -58,6 +58,7 @@ function emptyApiKeys(): ApiKeyState {
         gemini: { configured: false, source: null },
         openai: { configured: false, source: null },
         openrouter: { configured: false, source: null },
+        gateway: false,
     };
 }
 
@@ -72,6 +73,7 @@ function toProfile(data: ApiUserProfile): UserProfile {
                 (apiKeyStatus[provider] ? "user" : null),
         };
     }
+    apiKeys.gateway = !!apiKeyStatus.gateway;
 
     return {
         ...profile,

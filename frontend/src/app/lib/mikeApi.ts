@@ -138,10 +138,15 @@ export type ApiKeyState = Record<
         configured: boolean;
         source: ApiKeySource;
     }
->;
+> & {
+    // Server-side AI gateway (desktop build) serves every model without a
+    // per-user key. When true, all models are available.
+    gateway: boolean;
+};
 
 export type ApiKeyStatus = Record<ApiKeyProvider, boolean> & {
     sources?: Partial<Record<ApiKeyProvider, ApiKeySource>>;
+    gateway?: boolean;
 };
 
 export async function getApiKeyStatus(): Promise<ApiKeyStatus> {
