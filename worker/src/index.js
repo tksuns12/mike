@@ -33,11 +33,11 @@ export default {
     };
     copy("content-type");
     copy("accept");
-    // Unified Billing on the compat endpoint authorizes via cf-aig-authorization
-    // with a Cloudflare API token (Account → AI Gateway → Run). Injected
-    // server-side; any client Authorization is intentionally dropped (there is
+    // Unified Billing on the compat endpoint authorizes with a Cloudflare API
+    // token (Account → AI Gateway → Run) in the Authorization header. Injected
+    // server-side; any client Authorization is intentionally replaced (there is
     // no per-provider key in this flow — Cloudflare bills the account's credits).
-    headers.set("cf-aig-authorization", `Bearer ${env.AIG_TOKEN}`);
+    headers.set("Authorization", `Bearer ${env.AIG_TOKEN}`);
 
     const hasBody = request.method !== "GET" && request.method !== "HEAD";
     const upstream = await fetch(target, {

@@ -54,8 +54,8 @@ async function main() {
     const res = await worker.fetch(makeReq("10.1.2.3", { auth: "Bearer CLIENT_TOKEN" }), env);
     assert.equal(res.status, 200, "allowed IP returns 200");
     const data = await res.json();
-    assert.equal(data.cfAig, "Bearer secret-billing-token", "Worker injected the Run token via cf-aig-authorization");
-    assert.equal(data.auth, null, "client Authorization is dropped (no provider key in Unified Billing)");
+    assert.equal(data.auth, "Bearer secret-billing-token", "Worker injected the Run token via Authorization (client auth replaced)");
+    assert.equal(data.cfAig, null, "no cf-aig-authorization sent (Authenticated Gateway not used)");
     assert.equal(data.path, "/compat/chat/completions", "path forwarded to AI Gateway");
     assert.equal(JSON.parse(data.body).model, "anthropic/claude", "request body forwarded");
     log("ok: allowed IP forwarded with injected credentials; client auth ignored");

@@ -15,7 +15,7 @@ and forwards to the real AI Gateway.
 - `AIG_BASE_URL` — AI Gateway compat base: `https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>`
 
 Secret (never commit) — a Cloudflare API token scoped **Account → AI Gateway → Run**.
-The Worker sends it as `cf-aig-authorization` on the compat endpoint; Unified
+The Worker sends it as `Authorization: Bearer` on the compat endpoint; Unified
 Billing draws from the account's loaded credits.
 ```
 wrangler secret put AIG_TOKEN
