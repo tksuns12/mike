@@ -7,8 +7,8 @@ compatibility_date = "2026-06-01"
 # Comma-separated allowlist. IPv4 supports CIDR (e.g. 203.0.113.0/24) or bare
 # addresses (treated as /32); IPv6 entries must be exact. Corporate egress IPs.
 ALLOWED_CIDRS = "121.182.166.104, 121.182.166.105, 121.182.166.106, 121.182.166.107, 121.182.166.108"
-# AI Gateway compat base: https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>
-AIG_BASE_URL = "https://gateway.ai.cloudflare.com/v1/REPLACE_ACCOUNT_ID/REPLACE_GATEWAY"
+# AI Gateway base (the Worker appends the incoming path, e.g. /compat/chat/completions).
+AIG_BASE_URL = "https://gateway.ai.cloudflare.com/v1/9f8c6dc995bf561a349178853c7a9f76/default"
 
 # Secret — DO NOT put here. A Cloudflare API token scoped Account → AI Gateway → Run.
 # The Worker sends it as cf-aig-authorization; Unified Billing draws from the
