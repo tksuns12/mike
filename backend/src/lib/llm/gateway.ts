@@ -59,6 +59,8 @@ function target(model: string): CompatTarget {
         headers: authHeaders(),
         slug: gatewaySlug(model),
         label: "Cloudflare AI Gateway",
+        maxTokensParam:
+            providerForModel(model) === "openai" ? "max_completion_tokens" : "max_tokens",
     };
 }
 

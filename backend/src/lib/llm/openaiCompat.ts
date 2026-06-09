@@ -17,6 +17,9 @@ export type CompatTarget = {
     headers: Record<string, string>; // Content-Type + any Authorization
     slug: string; // provider-qualified model id, e.g. "anthropic/claude-..."
     label?: string; // for error/log messages
+    // OpenAI's gpt-5.x reject `max_tokens` and require `max_completion_tokens`.
+    // Anthropic/Gemini via the compat endpoint accept `max_tokens`. Default below.
+    maxTokensParam?: "max_tokens" | "max_completion_tokens";
 };
 
 type ToolCallPayload = {
@@ -109,7 +112,7 @@ export async function streamChatViaOpenAICompat(
             tools: hasTools ? tools : undefined,
             tool_choice: hasTools ? "auto" : undefined,
             stream: true,
-            max_tokens: MAX_TOKENS,
+            [target.maxTokensParam ?? "max_tokens"]: MAX_TOKENS,
         });
         if (!response.body) {
             throw new Error(`${target.label ?? "OpenAI-compat"} response had no body`);
@@ -209,7 +212,7 @@ export async function completeTextViaOpenAICompat(
         model: target.slug,
         messages,
         stream: false,
-        max_tokens: params.maxTokens ?? 512,
+        [target.maxTokensParam ?? "max_tokens"]: params.maxTokens ?? 512,
     });
     const json = (await response.json()) as {
         choices?: { message?: { content?: string | null } }[];

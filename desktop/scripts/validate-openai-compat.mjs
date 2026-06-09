@@ -23,7 +23,7 @@ function startMock() {
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       const parsed = JSON.parse(body || "{}");
-      lastReq = { auth: req.headers.authorization, model: parsed.model, stream: !!parsed.stream };
+      lastReq = { auth: req.headers.authorization, model: parsed.model, stream: !!parsed.stream, maxTokens: parsed.max_tokens, maxCompletionTokens: parsed.max_completion_tokens };
       if (parsed.stream) {
         res.writeHead(200, { "content-type": "text/event-stream" });
         res.write('data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n');
@@ -61,7 +61,18 @@ async function main() {
     assert.equal(mock.getLast().auth, "Bearer test-key", "auth header forwarded");
     assert.equal(mock.getLast().model, "anthropic/claude-x", "model slug sent");
     assert.equal(mock.getLast().stream, true, "stream=true for chat");
-    log("ok: streaming chat (text, deltas, auth, slug)");
+    assert.equal(typeof mock.getLast().maxTokens, "number", "default target sends max_tokens");
+    assert.equal(mock.getLast().maxCompletionTokens, undefined, "default target omits max_completion_tokens");
+    log("ok: streaming chat (text, deltas, auth, slug, max_tokens)");
+
+    // OpenAI gpt-5.x: target must request max_completion_tokens instead of max_tokens.
+    await compat.streamChatViaOpenAICompat(
+      { model: "gpt-x", systemPrompt: "", messages: [{ role: "user", content: "hi" }], tools: [], callbacks: {} },
+      { ...target, maxTokensParam: "max_completion_tokens" },
+    );
+    assert.equal(typeof mock.getLast().maxCompletionTokens, "number", "max_completion_tokens target sends max_completion_tokens");
+    assert.equal(mock.getLast().maxTokens, undefined, "max_completion_tokens target omits max_tokens");
+    log("ok: max-token param selection (OpenAI → max_completion_tokens)");
 
     const text = await compat.completeTextViaOpenAICompat({ user: "hi" }, { ...target, slug: "openai/gpt-x" });
     assert.equal(text, "one-shot ok", "one-shot completion returns content");

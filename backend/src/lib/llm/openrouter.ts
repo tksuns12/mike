@@ -37,6 +37,8 @@ function target(model: string, key: string): CompatTarget {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         slug: openrouterSlug(model),
         label: "OpenRouter",
+        maxTokensParam:
+            providerForModel(model) === "openai" ? "max_completion_tokens" : "max_tokens",
     };
 }
 
