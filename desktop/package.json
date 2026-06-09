@@ -9,6 +9,8 @@
     "stage": "node scripts/stage-payload.mjs --skip-deps",
     "stage:full": "node scripts/stage-payload.mjs --build",
     "dist:win": "node scripts/stage-payload.mjs --build && electron-builder --win",
+    "dist:linux": "node scripts/stage-payload.mjs --build && electron-builder --linux",
+    "dev": "MIKE_DEV=1 electron .",
     "validate:datatier": "node scripts/validate-datatier.mjs",
     "validate:backend": "node scripts/validate-backend-localmode.mjs",
     "validate:supervisor": "node scripts/validate-supervisor.mjs",

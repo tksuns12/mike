@@ -84,6 +84,20 @@ resources/
 First launch initializes the local Postgres cluster + seeds the single local
 user under `%APPDATA%/Mike` (kept on uninstall). It can take a minute.
 
+## Linux (Arch / AppImage)
+
+The app is fully cross-platform — verified booting on Arch (`electron .` with
+`MIKE_DEV=1` for dev, or a packaged build). To package for Linux:
+
+1. Stage Linux sidecars into `build-resources/bin/`: `postgrest`, `minio` (no
+   `.exe`), and a portable Postgres under `bin/pgsql/bin/{initdb,postgres,psql}`.
+   *(Or, for `pacman`, declare a runtime dep on `postgresql` and point pgBin at
+   `/usr/bin`.)*
+2. `npm run dist:linux` → `desktop/dist/*.AppImage` and/or `*.pkg.tar.zst`.
+
+Dev run (no packaging): `npm run dev` (uses system Postgres + `.devbin` sidecars
++ the repo build + `desktop/config.json`).
+
 ## Known remaining work
 - **LibreOffice**: PATH wiring is done (the supervisor prepends `bin/libreoffice/program`
   to the backend's PATH). Just drop a LibreOffice portable into `bin/libreoffice/`

@@ -36,6 +36,16 @@ win:
       arch: [x64]
   # icon: build/icon.ico
 
+linux:
+  target:
+    - AppImage
+    - pacman
+  category: Office
+  # Stage Linux sidecars into build-resources/bin (postgrest, minio, and a
+  # portable Postgres under bin/pgsql/bin) — same layout as Windows, just no
+  # .exe (exe() handles that). For pacman you may instead declare a runtime
+  # dependency on system `postgresql` and point pgBin at /usr/bin.
+
 nsis:
   oneClick: false
   perMachine: false # per-user install → no admin prompt

@@ -17,8 +17,12 @@ const exe = (n) => (process.platform === "win32" ? `${n}.exe` : n);
 
 // Bundled binaries live under process.resourcesPath when packaged; in dev we
 // fall back to the system Postgres + the downloaded .devbin sidecars + repo src.
+// MIKE_DEV=1 forces dev paths even under a distro `electron` that reports
+// app.isPackaged=true (e.g. running `electron .` from system Electron).
+const PACKAGED = () => app.isPackaged && process.env.MIKE_DEV !== "1";
+
 function resolveResources() {
-  if (app.isPackaged) {
+  if (PACKAGED()) {
     const res = process.resourcesPath;
     return {
       pgBin: path.join(res, "bin", "pgsql", "bin"),
@@ -43,7 +47,7 @@ function resolveResources() {
 }
 
 function configSearchPaths() {
-  const base = app.isPackaged ? process.resourcesPath : path.join(__dirname, "..");
+  const base = PACKAGED() ? process.resourcesPath : path.join(__dirname, "..");
   return [path.join(base, "config.json"), path.join(app.getPath("userData"), "config.json")];
 }
 
